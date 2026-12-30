@@ -2,7 +2,7 @@
 import importlib
 import importlib.util
 
-FILES = {"KNN": "knn", "K-Means": "kmeans", "Decision Tree": "tree", "Random Forest": "forest"}
+FILES = {"KNN": "knn", "Logistic Regression": "logreg", "Decision Tree": "tree", "Random Forest": "forest"}
 MODELS = {
     name: importlib.import_module(f"src.models.{module}")
     for name, module in FILES.items()

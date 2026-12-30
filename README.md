@@ -10,7 +10,7 @@ learns from feedback (Big Bucks Innovation ML internship, brief #14).
 | Data cleaning | src/clean_data.py | main |
 | Recommendation home page | app/streamlit_app.py | main |
 | KNN + "Why this?" | src/models/knn.py | Member 1 |
-| K-Means + Model race | src/models/kmeans.py | Member 2 |
+| Logistic Regression + Model race | src/models/logreg.py | Member 2 |
 | Decision Tree + Preference drift | src/models/tree.py | Member 3 |
 | Random Forest + Data and comparison | src/models/forest.py | Member 4 |
 
