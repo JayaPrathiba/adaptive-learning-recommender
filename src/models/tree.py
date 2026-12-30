@@ -1,3 +1,4 @@
+
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -5,48 +6,65 @@ from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier, plot_tree
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 
-data = pd.read_csv('/content/clean.csv')
-print(data)
 
-# get_dummies turns the resource words into 0/1 columns
-x = pd.get_dummies(data[['profile', 'skill', 'resource']], columns=['resource'], dtype=int)
-y = data['feedback']
+def features(df):
+    # turns the resource words into 0/1 columns
+    x = pd.get_dummies(df[['profile', 'skill', 'resource']], columns=['resource'], dtype=int)
+    columns = ['profile', 'skill', 'resource_coding', 'resource_quiz', 'resource_reading', 'resource_video']
+    return x.reindex(columns=columns, fill_value=0)
 
-x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.25, random_state=42, stratify=y)
 
-model = DecisionTreeClassifier(criterion='entropy', max_depth=3, random_state=42)
-model.fit(x_train, y_train)
-print("Model training completed")
+def train(df):
+    model = DecisionTreeClassifier(criterion='entropy', max_depth=3, random_state=42)
+    model.fit(features(df), df['feedback'])
+    return model
 
-y_pred = model.predict(x_test)
 
-print("Actual Results", y_test.values)
-print("Predicted Results:", y_pred)
+def predict(model, df):
+    return model.predict_proba(features(df))[:, 1]   # chance of positive feedback
 
-accuracy = accuracy_score(y_test, y_pred)
-print("Model Accuracy", accuracy * 100, "%")
 
-print("Confusion Matrix")
-print(confusion_matrix(y_test, y_pred))
+# runs only when you run this file, not when the app imports it
+if __name__ == "__main__":
+    from src.data import load
 
-print("Classification Report")
-print(classification_report(y_test, y_pred))
+    data = load()
+    print(data)
 
-plt.figure(figsize=(12, 7))
-plot_tree(model, feature_names=list(x.columns), class_names=['Negative', 'Positive'], filled=True, rounded=True)
-plt.title("Learner Feedback")
-plt.show()
+    train_data, test_data = train_test_split(data, test_size=0.25, random_state=42, stratify=data['feedback'])
+    x_test = features(test_data)
+    y_test = test_data['feedback']
 
-profile = int(input("Enter Learner Profile (0-4):"))
-skill = int(input("Enter Skill Level (1-5):"))
-resource = input("Enter Resource (video/quiz/reading/coding):")
+    model = train(train_data)
+    print("Model training completed")
 
-new_student = pd.DataFrame({'profile': [profile], 'skill': [skill], 'resource_' + resource: [1]})
-new_student = new_student.reindex(columns=x.columns, fill_value=0)
+    y_pred = model.predict(x_test)
 
-prediction = model.predict(new_student)
+    print("Actual Results", y_test.values)
+    print("Predicted Results:", y_pred)
 
-if prediction[0] == 1:
-    print("Positive feedback")
-else:
-    print("Negative feedback")
+    accuracy = accuracy_score(y_test, y_pred)
+    print("Model Accuracy", accuracy * 100, "%")
+
+    print("Confusion Matrix")
+    print(confusion_matrix(y_test, y_pred))
+
+    print("Classification Report")
+    print(classification_report(y_test, y_pred))
+
+    plt.figure(figsize=(12, 7))
+    plot_tree(model, feature_names=list(x_test.columns), class_names=['Negative', 'Positive'], filled=True, rounded=True)
+    plt.title("Learner Feedback")
+    plt.show()
+
+    profile = int(input("Enter Learner Profile (0-4):"))
+    skill = int(input("Enter Skill Level (1-5):"))
+    resource = input("Enter Resource (video/quiz/reading/coding):")
+
+    new_student = pd.DataFrame({'profile': [profile], 'skill': [skill], 'resource': [resource]})
+    prediction = model.predict(features(new_student))
+
+    if prediction[0] == 1:
+        print("Positive feedback")
+    else:
+        print("Negative feedback")
